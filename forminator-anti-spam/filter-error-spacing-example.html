@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filter 錯誤訊息間距修復範例</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           推薦方案：使用絕對定位
+           這是最乾淨的解決方案，不會影響布局
+           ============================================ */
+        
+        .filter-section {
+            background-color: #fff5f5; /* 淺紅色背景 */
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .field-row {
+            display: flex;
+            column-gap: 16px;
+            margin-top: 16px;
+            position: relative; /* 重要：為絕對定位的錯誤訊息提供定位基準 */
+        }
+        
+        .field-row:first-child {
+            margin-top: 0;
+        }
+        
+        /* 日期選擇器容器 */
+        .input-group.date {
+            position: relative;
+            flex: 1;
+            margin-bottom: 0; /* 移除預設的 margin-bottom */
+        }
+        
+        /* 當有錯誤時，使用偽元素顯示錯誤訊息（絕對定位） */
+        .input-group.date.has-error::after {
+            content: attr(data-error-message);
+            position: absolute;
+            top: 100%; /* 在輸入框下方 */
+            left: 0;
+            width: 100%;
+            color: #dc3545; /* Bootstrap danger 顏色 */
+            font-size: 0.875rem; /* 14px */
+            margin-top: 4px;
+            line-height: 1.2;
+            z-index: 1;
+            pointer-events: none; /* 不阻擋點擊事件 */
+            white-space: nowrap; /* 防止換行 */
+        }
+        
+        /* 如果錯誤訊息是透過實際的 DOM 元素顯示 */
+        .input-group.date.has-error .error-message {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 4px;
+            line-height: 1.2;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* 確保 field-row 之間保持 16px 間距 */
+        .field-row + .field-row {
+            margin-top: 16px;
+        }
+        
+        /* ============================================
+           替代方案：預留固定高度
+           如果絕對定位不適合，可以使用這個方案
+           ============================================ */
+        
+        /* 
+        .input-group.date {
+            margin-bottom: 0;
+        }
+        
+        .input-group.date::after {
+            content: '';
+            display: block;
+            height: 20px; 
+            visibility: hidden;
+        }
+        
+        .input-group.date.has-error::after {
+            content: attr(data-error-message);
+            visibility: visible;
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 4px;
+            line-height: 1.2;
+            height: auto;
+        }
+        */
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2>Filter 錯誤訊息間距修復範例</h2>
+        
+        <div class="filter-section">
+            <form id="orders-query-filters">
+                <!-- 第一行：下拉選單 -->
+                <fieldset class="field-row">
+                    <div class="form-group">
+                        <label>所有團別</label>
+                        <select class="form-select">
+                            <option>所有團別</option>
+                            <option>團別A</option>
+                            <option>團別B</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>所有訂單</label>
+                        <select class="form-select">
+                            <option>所有訂單</option>
+                            <option>待處理</option>
+                            <option>已完成</option>
+                        </select>
+                    </div>
+                </fieldset>
+                
+                <!-- 第二行：日期選擇器（有錯誤訊息） -->
+                <fieldset class="field-row">
+                    <div class="form-group">
+                        <label>訂單成立日期</label>
+                        <div class="input-group date has-error" 
+                             data-error-message="TODO:日期範圍不可大於180天">
+                            <input type="text" class="form-control" 
+                                   placeholder="開始日期" 
+                                   value="2024/05/01">
+                            <span class="input-group-text">~</span>
+                            <input type="text" class="form-control" 
+                                   placeholder="結束日期" 
+                                   value="2026/01/07">
+                        </div>
+                        <!-- 如果使用實際 DOM 元素顯示錯誤，取消註解下面這行 -->
+                        <!-- <div class="error-message">TODO:日期範圍不可大於180天</div> -->
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>訂單出貨日期</label>
+                        <div class="input-group date">
+                            <input type="text" class="form-control" 
+                                   placeholder="開始時間">
+                            <span class="input-group-text">~</span>
+                            <input type="text" class="form-control" 
+                                   placeholder="結束時間">
+                        </div>
+                    </div>
+                </fieldset>
+                
+                <!-- 第三行：搜尋和其他選項 -->
+                <fieldset class="field-row">
+                    <div class="form-group">
+                        <label>關鍵字搜尋</label>
+                        <input type="text" class="form-control" 
+                               placeholder="請輸入關鍵字">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>每頁筆數</label>
+                        <select class="form-select">
+                            <option>20筆</option>
+                            <option>50筆</option>
+                            <option>100筆</option>
+                        </select>
+                    </div>
+                </fieldset>
+                
+                <!-- 按鈕行 -->
+                <fieldset class="field-row">
+                    <div class="form-group">
+                        <button type="button" class="btn btn-warning">
+                            <i class="bi bi-arrow-clockwise"></i> 清空
+                        </button>
+                        <button type="button" class="btn btn-primary">
+                            <i class="bi bi-search"></i> 查詢
+                        </button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+        
+        <div class="mt-4">
+            <h3>說明</h3>
+            <ul>
+                <li><strong>關鍵點 1：</strong>使用 <code>position: relative</code> 在 <code>.field-row</code> 上</li>
+                <li><strong>關鍵點 2：</strong>錯誤訊息使用 <code>position: absolute</code>，不佔用文檔流空間</li>
+                <li><strong>關鍵點 3：</strong>使用 <code>::after</code> 偽元素或實際 DOM 元素顯示錯誤</li>
+                <li><strong>關鍵點 4：</strong>保持 <code>margin-top: 16px</code> 在 <code>.field-row</code> 之間</li>
+                <li><strong>結果：</strong>錯誤訊息顯示但不影響 16px 間距</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

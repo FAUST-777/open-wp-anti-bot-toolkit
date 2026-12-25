@@ -1,0 +1,31 @@
+# ===== Secrets / Config (NEVER commit) =====
+*.env
+.env
+.env.*
+db_config.json
+!db_config_example.json
+*_secret*
+*_token*
+*.pem
+*.key
+
+# ===== Business Data =====
+*.csv
+exports/
+outputs/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== OS =====
+.DS_Store
+.idea/
+.vscode/
+*.swp

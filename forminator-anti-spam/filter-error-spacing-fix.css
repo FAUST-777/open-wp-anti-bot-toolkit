@@ -1,0 +1,192 @@
+/**
+ * 解決 Filter 區域錯誤訊息破壞 16px 間距的問題
+ * 適用於 Bootstrap 框架
+ */
+
+/* ============================================
+   方案 1: 使用絕對定位（推薦）
+   錯誤訊息不佔用文檔流空間，保持間距不變
+   ============================================ */
+
+.input-group.date.has-error {
+  position: relative;
+  margin-bottom: 0; /* 移除 Bootstrap 預設的 margin-bottom */
+}
+
+.input-group.date.has-error::after {
+  content: attr(data-error-message);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #dc3545; /* Bootstrap 的 danger 顏色 */
+  font-size: 0.875rem; /* 14px */
+  margin-top: 4px;
+  line-height: 1.2;
+  z-index: 1;
+  pointer-events: none; /* 不阻擋點擊事件 */
+}
+
+/* 如果錯誤訊息是透過其他元素顯示，使用這個 */
+.input-group.date.has-error .error-message {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  line-height: 1.2;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 確保父容器有相對定位 */
+.field-row {
+  position: relative;
+}
+
+/* ============================================
+   方案 2: 預留固定高度的錯誤訊息區域
+   即使沒有錯誤也佔位，保持高度一致
+   ============================================ */
+
+.input-group.date {
+  margin-bottom: 0;
+}
+
+/* 為每個日期選擇器預留錯誤訊息空間 */
+.input-group.date::after {
+  content: '';
+  display: block;
+  height: 20px; /* 預留錯誤訊息的高度 */
+  visibility: hidden;
+}
+
+/* 當有錯誤時，顯示錯誤訊息 */
+.input-group.date.has-error::after {
+  content: attr(data-error-message);
+  visibility: visible;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  line-height: 1.2;
+  height: auto;
+}
+
+/* ============================================
+   方案 3: 使用負 margin 抵消高度
+   讓錯誤訊息區域不影響間距
+   ============================================ */
+
+.field-row {
+  margin-bottom: 16px; /* 保持原本的間距 */
+}
+
+.input-group.date.has-error {
+  margin-bottom: 0;
+}
+
+/* 錯誤訊息容器使用負 margin */
+.input-group.date.has-error .error-message,
+.input-group.date.has-error::after {
+  margin-top: -20px; /* 負 margin 抵消高度 */
+  margin-bottom: 0;
+  color: #dc3545;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  display: block;
+}
+
+/* 調整下一行的位置 */
+.field-row + .field-row {
+  margin-top: 16px; /* 確保間距一致 */
+}
+
+/* ============================================
+   方案 4: 使用 min-height 確保容器高度一致
+   最簡單但可能不是最優雅的方案
+   ============================================ */
+
+.field-row {
+  min-height: 60px; /* 根據實際需求調整 */
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group.date {
+  flex: 0 0 auto;
+}
+
+.input-group.date.has-error {
+  margin-bottom: 0;
+}
+
+.input-group.date.has-error .error-message,
+.input-group.date.has-error::after {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  line-height: 1.2;
+  flex: 0 0 auto;
+}
+
+/* ============================================
+   方案 5: 使用 Grid 布局（最現代化方案）
+   適合使用 CSS Grid 的專案
+   ============================================ */
+
+.field-row {
+  display: grid;
+  grid-template-rows: auto auto; /* 第一行是輸入框，第二行是錯誤訊息 */
+  grid-row-gap: 0;
+  margin-bottom: 16px;
+}
+
+.input-group.date {
+  grid-row: 1;
+}
+
+.input-group.date.has-error .error-message,
+.input-group.date.has-error::after {
+  grid-row: 2;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 4px;
+  line-height: 1.2;
+  height: 20px; /* 固定高度，即使沒有錯誤也佔位 */
+  visibility: hidden;
+}
+
+.input-group.date.has-error .error-message,
+.input-group.date.has-error::after {
+  visibility: visible;
+}
+
+/* ============================================
+   通用樣式：錯誤訊息樣式統一
+   ============================================ */
+
+.error-message,
+[data-error-message]::after {
+  color: #dc3545 !important;
+  font-size: 0.875rem !important;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* 確保錯誤訊息不會換行造成高度增加 */
+.error-message,
+[data-error-message]::after {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 如果需要支援多行錯誤訊息 */
+.error-message.multi-line,
+[data-error-message].multi-line::after {
+  white-space: normal;
+  word-wrap: break-word;
+}
